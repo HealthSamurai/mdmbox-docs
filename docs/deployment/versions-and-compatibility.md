@@ -35,6 +35,27 @@ With authentication enabled, the Admin UI is available only through Aidbox. For 
 
 For a local trial, use `healthsamurai/mdmbox:latest` together with `healthsamurai/aidboxone:latest`, as in [Getting started](../getting-started.md). To stay on selected monthly versions, replace `latest` in each service's `image` value with its monthly tag, keeping Aidbox within the supported range. Use exact `YYMM.N` tags when you want to select each update explicitly.
 
+## Software bill of materials
+
+**Available from:** `edge`.
+
+MDMbox publishes a CycloneDX JSON inventory for the Docker image. It identifies the image by its SHA-256 digest and groups detected components by Linux architecture (amd64 and arm64). Each numbered release with SBOM support has its own file. For a deployment using a monthly tag or `latest`, use the exact release it resolved to.
+
+```sh
+# Current edge image
+curl -fLO https://storage.googleapis.com/mdmbox_sbom/edge/edge-sbom.json
+
+# Numbered release
+curl -fLO "https://storage.googleapis.com/mdmbox_sbom/release/${VERSION}-sbom.json"
+```
+
+The same document is signed and attached to the image in Docker Hub. To verify the attestation against a deployed image, set `IMAGE_DIGEST` to its multi-platform index digest, including `sha256:`, and run:
+
+```sh
+curl -fLO https://storage.googleapis.com/samurai-public/cosign.pub
+cosign verify-attestation --key cosign.pub --type cyclonedx "healthsamurai/mdmbox@${IMAGE_DIGEST}"
+```
+
 ## Shared configuration
 
 MDMbox and Aidbox run as separate services connected to the same PostgreSQL database. Use PostgreSQL 14 or later and pass the same `BOX_DB_*` and relevant `BOX_FHIR_*` settings to both services.

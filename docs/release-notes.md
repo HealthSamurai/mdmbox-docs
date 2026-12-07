@@ -8,6 +8,8 @@ Release notes are grouped by monthly version. Each version lists compatible Aidb
 
 ## edge
 
+* **[Software bill of materials](deployment/versions-and-compatibility.md#software-bill-of-materials)** — Download the CycloneDX inventory of the MDMbox image or verify its signed attestation in Docker Hub.
+
 * **Admin UI version** — The bottom of the left navigation, above API Docs, shows the running MDMbox version, including a short commit SHA for `edge` builds.
 
 - Import HAPI FHIR 8.6.0 and 9.0.0 MDM comparison rules in **Models → New Model → Import rules**. Deterministic models can return a possible match. Name dictionaries now match two variants listed for the same full name. See [Matching Models](matching-models.md).
