@@ -37,9 +37,9 @@ For a local trial, use `healthsamurai/mdmbox:latest` together with `healthsamura
 
 ## Software bill of materials
 
-**Available from:** `edge`.
+**Available from:** `edge` for SBOM generation. The first public download and signed attestation are pending.
 
-MDMbox publishes a CycloneDX JSON inventory for the Docker image. It identifies the image by its SHA-256 digest and groups detected components by Linux architecture (amd64 and arm64). Each numbered release with SBOM support has its own file. For a deployment using a monthly tag or `latest`, use the exact release it resolved to.
+The CycloneDX JSON inventory identifies the Docker image by its SHA-256 digest and groups detected components by Linux architecture (amd64 and arm64). Once the SBOM is published, download it using the matching command below. For a deployment using a monthly tag or `latest`, use the exact release it resolved to.
 
 ```sh
 # Current edge image
@@ -49,7 +49,7 @@ curl -fLO https://storage.googleapis.com/mdmbox_sbom/edge/edge-sbom.json
 curl -fLO "https://storage.googleapis.com/mdmbox_sbom/release/${VERSION}-sbom.json"
 ```
 
-The same document is signed and attached to the image in Docker Hub. To verify the attestation against a deployed image, set `IMAGE_DIGEST` to its multi-platform index digest, including `sha256:`, and run:
+To verify a published attestation in Docker Hub, set `IMAGE_DIGEST` to the deployed image's multi-platform index digest, including `sha256:`, and run:
 
 ```sh
 curl -fLO https://storage.googleapis.com/samurai-public/cosign.pub
