@@ -8,6 +8,8 @@ Release notes are grouped by monthly version. Each version lists compatible Aidb
 
 ## edge
 
+* **Model Builder** — Fixed a schema lookup that could return the wrong resource type in FHIRPath completion suggestions.
+
 * **[Software bill of materials](deployment/versions-and-compatibility.md#software-bill-of-materials)** — Download the CycloneDX inventory of the MDMbox image or verify its signed attestation in Docker Hub.
 
 * **Admin UI version** — The bottom of the left navigation, above API Docs, shows the running MDMbox version, including a short commit SHA for `edge` builds.
