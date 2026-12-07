@@ -52,7 +52,7 @@ The WHERE editor supports column comparisons, `AND`, `OR`, `NOT`, `IS NULL`, `IN
 
 **Save mapping** stores the ViewDefinition as a FHIR resource. **Open in Aidbox** opens the same resource in the native editor; access there follows your Aidbox permissions. After editing there, select **Reload mapping** in the builder. **Prepare data** saves the definition and prepares matching columns for the full source population. If the source has not been prepared yet, select **Prepare source** first. **Refresh source** refreshes the source snapshot and starts a new preview sample.
 
-**Available from:** `edge`. **Source sample taken** shows when Model builder read the sample used for profiling. **Training snapshot taken** shows when it read the full training population. The ready response from `GET /mdmbox/admin/model-builder/data` returns the UTC timestamps in `sourceSnapshotAt` and `table.sourceSnapshotAt` respectively. Older snapshots omit these fields.
+**Available from:** `2611.0`. **Source sample taken** shows when Model builder read the sample used for profiling. **Training snapshot taken** shows when it read the full training population. The ready response from `GET /mdmbox/admin/model-builder/data` returns the UTC timestamps in `sourceSnapshotAt` and `table.sourceSnapshotAt` respectively. Older snapshots omit these fields.
 
 The new Data step uses the ViewDefinition alone, without a separate cleanup or variant configuration. Selection and filters belong in FHIRPath. Automatic training normalizes case and whitespace. Use `name()` for spelling errors, `dictionary()` for known name variants, and a Boolean comparison for a domain rule. SQL on FHIR supports a subset of FHIRPath and does not support arbitrary string cleanup functions. A table created with the earlier transformation editor must be rebuilt before training with the new projection. Existing saved model versions keep their original transformations.
 
@@ -70,7 +70,7 @@ FHIRPath expressions use FHIR field names for extensions, choice fields and refe
 
 **Build model** selects candidate keys, builds their indexes and loads a reproducible sample. It starts with exact field keys. When fewer than three exact keys fit the candidate budget, it also considers normalized prefixes and suffixes, choosing combinations that retain simulated spelling errors and missing fields. Candidate costs are checked against the full prepared population. The same saved keys are used in validation and live matching. Probabilistic fitting requires at least three single-value source fields and candidate pairs. Deterministic models require at least one single-value source field and skip weight fitting. If no affordable candidate key is available, add useful source fields in Prepare data and build again.
 
-**Per-field comparison profiles are available from:** `edge`.
+**Per-field comparison profiles are available from:** `2611.0`.
 
 The editor selects a comparison profile for each projected column. Review the choices before training. The model learns field-specific evidence for agreement, spelling differences and whole-field disagreement from the training population. When the sample shows dependencies, such as city and postal code, training accounts for their joint frequency.
 
@@ -122,7 +122,7 @@ Dictionary comparisons accept up to 16 built-in or imported IDs, recognize compo
 
 Training estimates parameters without reviewed labels. Candidate retrieval can still miss pairs that disagree on every selected key. A custom rule cannot recover a pair that was never retrieved. Rare rules may have insufficient examples to estimate their effect reliably. If training requests new population counts, prepare the data again; if it reports that no reference covers a comparison's availability, simplify or broaden when that comparison applies and rebuild. Review quality and thresholds before using a model.
 
-**Changed in `edge`:** JavaScript models use the explicit comparison API and saved format 3. MDMbox skips unsupported definitions at startup and in the model catalogue. Looking up an unsupported revision through the model API returns HTTP 404. Bulk jobs and Continuous processes pinned to an unsupported definition are excluded from matching. For an earlier `edge` definition that used `typos()`, choose a profile for each field and rebuild the model. Saving a supported definition under the same ID creates a new revision. Notebook commands, comparison-level objects, `channels`, `alternatives`, `overrides` and `extensions` are no longer supported. `MatchingModel` and `BulkMatchingModel` retain their SQL APIs and formats.
+**Changed in `2611.0`:** JavaScript models use the explicit comparison API and saved format 3. MDMbox skips unsupported definitions at startup and in the model catalogue. Looking up an unsupported revision through the model API returns HTTP 404. Bulk jobs and Continuous processes pinned to an unsupported definition are excluded from matching. For an earlier `edge` definition that used `typos()`, choose a profile for each field and rebuild the model. Saving a supported definition under the same ID creates a new revision. Notebook commands, comparison-level objects, `channels`, `alternatives`, `overrides` and `extensions` are no longer supported. `MatchingModel` and `BulkMatchingModel` retain their SQL APIs and formats.
 
 Administrators with PostgreSQL access can recover the original JSON of any saved revision. Substitute the model ID below.
 
@@ -152,13 +152,13 @@ Return score `1` for a match and `0` otherwise, optionally with explanatory `met
 
 #### Training iteration limit
 
-**Available from:** `edge`
+**Available from:** `2611.0`
 
 In **Train model → Training options**, set **Maximum iterations** to a whole number from 1 to 100,000. Training stops earlier when it converges. Leave the field empty for the default of 100 iterations. If the limit is reached first, the builder shows that training has not converged; the latest fitted model remains available for review. Deterministic models do not use this setting.
 
 The setting is remembered when you reload or return in the same browser tab. Changing it requires **Build model** again before validating the new build. The saved model's `training.maxIterations` records the effective limit.
 
-**Available from:** `edge`. Once **Build model** confirms acceptance, you can close the page. MDMbox prepares the pairs, fits the submitted definition, and saves the result. Reopen **Train model** to check progress or continue to **Review & save**, including from another replica. If fitting exceeds 30 minutes, the job reports a timeout.
+**Available from:** `2611.0`. Once **Build model** confirms acceptance, you can close the page. MDMbox prepares the pairs, fits the submitted definition, and saves the result. Reopen **Train model** to check progress or continue to **Review & save**, including from another replica. If fitting exceeds 30 minutes, the job reports a timeout.
 
 ### AI assistant
 
@@ -176,13 +176,13 @@ Build model loads a reproducible training sample automatically. Large equality g
 
 During preparation, Model builder shows the current stage and elapsed time. Steps with measurable counters show completed work and a percentage; other steps show activity without a percentage or remaining-time estimate. A completed stage does not mean the entire preparation has finished.
 
-Prepared profiles and tables survive normal MDMbox restarts. If PostgreSQL crash recovery clears the rebuildable training data, profile and build again; saved ViewDefinitions and model versions remain available. **Available from:** `edge` for background jobs shared across replicas. Use the same PostgreSQL workspace on every replica. You can close the browser after starting a background job and open **Recent background jobs** to check its progress or result. After a replica stops, another resumes the job with the same ID. Repeating an active operation with the same settings returns its ID. If another operation is already changing that workspace, wait for it to finish before starting a different build.
+Prepared profiles and tables survive normal MDMbox restarts. If PostgreSQL crash recovery clears the rebuildable training data, profile and build again; saved ViewDefinitions and model versions remain available. **Available from:** `2611.0` for background jobs shared across replicas. Use the same PostgreSQL workspace on every replica. You can close the browser after starting a background job and open **Recent background jobs** to check its progress or result. After a replica stops, another resumes the job with the same ID. Repeating an active operation with the same settings returns its ID. If another operation is already changing that workspace, wait for it to finish before starting a different build.
 
 By default, the builder uses MDMbox's configured database. To use another PostgreSQL source and training workspace, set [`MDMBOX_MODEL_BUILDER_JDBC_URL`](config-reference.md#model-builder). Saved models and live matching use MDMbox's configured database.
 
 ### Interpreting Validation
 
-Select **Run validation** to score every distinct candidate pair under the blocking rules across the full prepared table. Progress shows processed records and scored pairs. Select **Pause** to pause after the current portion and **Continue validation** to resume. **Available from:** `edge`. Validation continues when you switch steps, close the page or restart the application. Open **Review & save** to see progress or the finished report. An explicit pause stays in effect. Continuing uses the original comparison and scores each candidate pair once. A changed prepared population or a newly built model needs a new validation run.
+Select **Run validation** to score every distinct candidate pair under the blocking rules across the full prepared table. Progress shows processed records and scored pairs. Select **Pause** to pause after the current portion and **Continue validation** to resume. **Available from:** `2611.0`. Validation continues when you switch steps, close the page or restart the application. Open **Review & save** to see progress or the finished report. An explicit pause stays in effect. Continuing uses the original comparison and scores each candidate pair once. A changed prepared population or a newly built model needs a new validation run.
 
 During processing, **Results so far** updates the score distribution, decision counts and examples from pairs already scored. You can adjust the review and same-person thresholds or inspect feature combinations and record pairs while the check continues. Records are processed in ID order, so early results are not a random sample or a projection of the final population. Save the model after validation completes.
 
@@ -224,7 +224,7 @@ Shared scoring models are JSON definitions, separate from FHIR resources. Manage
 
 Pause an active Continuous process before deleting its model. A model ID cannot reuse an existing `MatchingModel` or `BulkMatchingModel` ID. Shared models use thresholds from 0 to 1; FHIR models retain their original weight thresholds. Probabilistic models return a learned probability. Deterministic models return a decision score of 0 or 1.
 
-**Available from:** `edge`
+**Available from:** `2611.0`
 
 Open a saved JavaScript model in **Models** to edit a revision. The JavaScript definition shows the target FHIR resource, for example `resource: "Patient"`. Each revision uses the resource type of its projection. For a probabilistic model, edit the comparison definition and select **Retrain and review**. Review the candidate count and changes in match grades at the saved thresholds before selecting **Save revision**. Retraining uses the original prepared table version and blocking rules. If the workspace has changed, use Model Builder to prepare the intended population and train there. The JavaScript definition includes `thresholds`, for example `thresholds: { certain: 0.95, probable: 0.5 }`. Use numeric values from 0 to 1 with `probable` at or below `certain`. Edit just these values and select **Save revision** to keep the fitted weights. Model Builder also accepts `thresholds` in the training definition and uses them as the starting values in **Review & save**.
 
@@ -274,7 +274,7 @@ Use `patient-exact` in all three matching modes. New online requests see committ
 
 ### Import HAPI FHIR MDM rules
 
-**Available from:** `edge`
+**Available from:** `2611.0`
 
 In **Models → New Model**, open **Import rules** and select the source HAPI FHIR release. Drop the MDM rules JSON file into the import area or select **browse** to choose it. Select the resource type for a file with several `mdmTypes`. Enable nickname search expansion if the source deployment registered the HAPI nickname search interceptor. Review the generated model ID and comparison, then select **Save**.
 
@@ -305,7 +305,7 @@ Use `resourcePath` for dot-separated R4 element names and `fhirPath` when you ne
 
 ### Compare given names using dictionaries
 
-**Available from:** `edge`
+**Available from:** `2611.0`
 
 Use `compareGivenWithDictionaries(left, right, options)` inside a deterministic JavaScript comparison. For automatic training, use `dictionary()` in the field's comparison list. Both arguments are flat arrays of strings, such as the original FHIR `HumanName.given` arrays. The helper compares the whole sequence in order, ignoring case and spacing while preserving accents. A dictionary entry can relate multiple adjacent words to a single variant. Two variants of the same full name also match each other. For example, entries linking Elizabeth to Beth and Bessie allow Beth to match Bessie. Missing or empty values return `false`.
 

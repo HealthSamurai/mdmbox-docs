@@ -22,7 +22,7 @@ With authentication enabled, the Admin UI is available only through Aidbox. For 
 
 ## Docker image tags
 
-**Available from:** `edge` for the Admin UI version label. The bottom of the left navigation, above API Docs, shows the running version, such as `2610.0`, or `edge:<short SHA>` for a development image. Hover over the label to see the full commit SHA when available.
+**Available from:** `2611.0` for the Admin UI version label. The bottom of the left navigation, above API Docs, shows the running version, such as `2611.0`, or `edge:<short SHA>` for a development image. Hover over the label to see the full commit SHA when available.
 
 [Published MDMbox images](https://hub.docker.com/r/healthsamurai/mdmbox/tags) support Linux amd64 and arm64:
 
@@ -37,7 +37,7 @@ For a local trial, use `healthsamurai/mdmbox:latest` together with `healthsamura
 
 ## Software bill of materials
 
-**Available from:** `edge`, starting with image index digest `sha256:c1d8a81793926660bb1ad88e01fb68c8ee1f7606b016b56927fc10833c33f805`.
+**Available from:** `2611.0` for numbered releases. The first signed `edge` image had index digest `sha256:c1d8a81793926660bb1ad88e01fb68c8ee1f7606b016b56927fc10833c33f805`.
 
 MDMbox signs a CycloneDX JSON inventory and attaches it to the Docker image in Docker Hub. The inventory identifies the multi-platform image by its SHA-256 digest and groups components by Linux architecture (amd64 and arm64).
 
@@ -47,7 +47,13 @@ Download the MDMbox public signing key.
 mdmbox-cosign.pub
 {% endfile %}
 
-Set `IMAGE_DIGEST` to the deployed image's multi-platform index digest, including `sha256:`. From the directory containing the key, verify the signature. After Cosign succeeds, extract the SBOM to `mdmbox-sbom.json`.
+Set `IMAGE_DIGEST` to the multi-platform index digest of the image you deployed. For example, look up the digest of the exact `2611.0` release with Docker Buildx:
+
+```sh
+IMAGE_DIGEST=$(docker buildx imagetools inspect healthsamurai/mdmbox:2611.0 --format '{{.Manifest.Digest}}')
+```
+
+From the directory containing the key, verify the attestation and extract its CycloneDX inventory to `mdmbox-sbom.json`.
 
 ```sh
 cosign verify-attestation --key mdmbox-cosign.pub --type cyclonedx \
@@ -55,7 +61,7 @@ cosign verify-attestation --key mdmbox-cosign.pub --type cyclonedx \
   jq -es 'first(.[] | .payload | @base64d | fromjson | .predicate)' attestation.json > mdmbox-sbom.json
 ```
 
-The standalone JSON download from Google Cloud Storage is pending. The signed inventory is available from Docker Hub.
+The signed inventory is publicly available from Docker Hub. The Google Cloud Storage copy requires authentication.
 
 ## Shared configuration
 

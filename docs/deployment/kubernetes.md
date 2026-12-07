@@ -34,7 +34,7 @@ Set `MDMBOX_AIDBOX_APP_ENDPOINT_URL` to the MDMbox Service URL that Aidbox can r
 
 The chart uses `RollingUpdate` by default. Kubernetes waits for a replacement pod to become ready before stopping an old pod. If you choose `Recreate`, plan for downtime even with multiple replicas. See [Updating MDMbox](updating-mdmbox.md#kubernetes).
 
-With autoscaling disabled, `replicaCount` sets the number of pods. The chart defaults to one. If you run multiple pods, use the same PostgreSQL database for all of them. Automatic recovery for [Model builder jobs](../matching-models.md#training-data) and [Bulk matching jobs](../bulk-match.md#resume-a-stopped-job) is available from `edge`.
+With autoscaling disabled, `replicaCount` sets the number of pods. The chart defaults to one. If you run multiple pods, use the same PostgreSQL database for all of them. Automatic recovery for [Model builder jobs](../matching-models.md#training-data) and [Bulk matching jobs](../bulk-match.md#resume-a-stopped-job) is available from `2611.0`.
 
 Put non-secret MDMbox settings, such as connection pool sizes, under `config:`. If `BOX_WEB_BASE_URL` is absent from your existing Aidbox ConfigMap, add it there or supply the same address as `config.BOX_WEB_BASE_URL`. The legacy `AIDBOX_BASE_URL` is also supported. Use `extraEnvFromSecrets` for the MDMbox license and credentials.
 

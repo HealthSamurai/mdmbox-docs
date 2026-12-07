@@ -4,7 +4,9 @@ description: Update MDMbox images or stop the local Docker Compose environment.
 
 # Updating MDMbox
 
-Before first upgrading to replica-aware background jobs (`edge`), let Model builder jobs finish and finish or pause active Bulk jobs on the previous version. Start new jobs after all replicas run the updated version. Subsequent restarts of that version automatically resume unfinished background jobs.
+Before upgrading from `2610` to `2611.0`, let Model builder jobs finish and finish or pause active Bulk jobs on the previous version. Start new jobs after all replicas run the updated version. Subsequent restarts of that version automatically resume unfinished background jobs.
+
+Version `2611.0` uses format 3 for saved JavaScript models. Check the [model migration instructions](../matching-models.md#automatic-training-and-javascript-extensions) before upgrading if you use these models for online, Bulk, or Continuous matching.
 
 Choose image tags using [Versions and compatibility](versions-and-compatibility.md), and check [Release notes](../release-notes.md) for changes affecting your integration.
 

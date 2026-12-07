@@ -1,6 +1,6 @@
 # Custom comparison examples
 
-**Available from:** `edge`.
+**Available from:** `2611.0`.
 
 These are complete Model Builder definitions. Each starts with a matching problem, explains the change, and identifies checks to make after **Build model**. All selected source fields need a nonempty `comparisons` list. Select the fields listed for an example in **Prepare data**; if you select additional fields, include them in the model too.
 

@@ -6,13 +6,21 @@ description: New features, improvements, and changes in MDMbox releases.
 
 Release notes are grouped by monthly version. Each version lists compatible Aidbox monthly versions. See [Versions and compatibility](deployment/versions-and-compatibility.md) for the supported range and Docker release tags.
 
-## edge
+## November 2026 (2611.0)
+
+**Docker tags:** `2611.0`, `2611`, `latest`
+
+**Tested Aidbox version:** `2611.1` (LTS).
+
+Before upgrading, let active Model builder jobs finish and finish or pause Bulk matching jobs. Review the [upgrade instructions](deployment/updating-mdmbox.md) for running jobs and saved JavaScript models.
+
+**Features and improvements**
 
 * [Bulk matching](bulk-match.md) queues jobs when replicas are busy and resumes interrupted work with its original model and snapshot. Job history and the status API show when the source was read. [Model builder](matching-models.md) finishes model fitting and validation after you close the page, resumes background jobs after restart and shows when it read the profiling sample and training population.
 
 * **Model Builder** — Fixed a schema lookup that could return the wrong resource type in FHIRPath completion suggestions.
 
-* **[Software bill of materials](deployment/versions-and-compatibility.md#software-bill-of-materials)** — The `edge` image in Docker Hub includes a signed CycloneDX inventory for Linux amd64 and arm64. Verify it with the MDMbox public key and extract the JSON.
+* **[Software bill of materials](deployment/versions-and-compatibility.md#software-bill-of-materials)** — The `2611.0` image in Docker Hub includes a signed CycloneDX inventory for Linux amd64 and arm64. Verify it with the MDMbox public key and extract the JSON.
 
 * **Admin UI version** — The bottom of the left navigation, above API Docs, shows the running MDMbox version, including a short commit SHA for `edge` builds.
 
@@ -30,7 +38,7 @@ Release notes are grouped by monthly version. Each version lists compatible Aidb
 
 ## October 2026 (2610.0)
 
-**Docker tags:** `2610.0`, `2610`, `latest`
+**Docker tags:** `2610.0`, `2610`
 
 **Tested Aidbox versions:** `2605.15` (LTS), `2606.7`, `2607.7`, `2608.8`, `2609.4`, `2610.0`.
 

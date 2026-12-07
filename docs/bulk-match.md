@@ -100,7 +100,7 @@ Response (HTTP 202):
 }
 ```
 
-**Available from:** `edge` for durable queuing, automatic recovery and per-job snapshot times.
+**Available from:** `2611.0` for durable queuing, automatic recovery and per-job snapshot times.
 
 A successful Start returns HTTP 202 after saving the job. You can close the browser. When matching capacity is busy, status is `queued` until a replica can run the job. A repeated Start for that model returns HTTP 200 and the existing job ID. MDMbox pins the model revision and run settings when it accepts the request. With `refreshSourceData: true`, it reads current source records when a replica starts preparation. A compatible snapshot can be reused by an ordinary Start.
 
@@ -212,7 +212,7 @@ If the snapshot was replaced by a later Start or PostgreSQL has restarted, Conti
 
 On MDMbox `2610.0`, an active job interrupted by a pod shutdown becomes `failed`. Use **Start** to run a new job. Before a planned upgrade, let the job finish or use **Stop** and wait for `paused` to preserve the option to continue it.
 
-**Available from:** `edge` for automatic recovery. After an application restart or loss of the executing replica, a replica automatically continues the same job when it has capacity. Completed batches keep their results. Matching continues on the original snapshot and model revision. If the snapshot is unavailable, the job fails with a reason and you can use Start for a new job. An explicit Stop leaves the job paused.
+**Available from:** `2611.0` for automatic recovery. After an application restart or loss of the executing replica, a replica automatically continues the same job when it has capacity. Completed batches keep their results. Matching continues on the original snapshot and model revision. If the snapshot is unavailable, the job fails with a reason and you can use Start for a new job. An explicit Stop leaves the job paused.
 
 The job card shows **Source snapshot at** in UTC. Reusing the data or continuing a job preserves this timestamp. Refreshing the source gives the new job its own timestamp and preserves the previous job’s history.
 
