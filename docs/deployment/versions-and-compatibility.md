@@ -49,11 +49,16 @@ curl -fLO https://storage.googleapis.com/mdmbox_sbom/edge/edge-sbom.json
 curl -fLO "https://storage.googleapis.com/mdmbox_sbom/release/${VERSION}-sbom.json"
 ```
 
-To verify a published attestation in Docker Hub, set `IMAGE_DIGEST` to the deployed image's multi-platform index digest, including `sha256:`, and run:
+Download the MDMbox public signing key to verify an SBOM attached to an image in Docker Hub.
+
+{% file src="/docs/mdmbox/assets/mdmbox-cosign.pub?v=5d6f9c429568be09" %}
+mdmbox-cosign.pub
+{% endfile %}
+
+Set `IMAGE_DIGEST` to the deployed image's multi-platform index digest, including `sha256:`. Run this command from the directory containing the downloaded key.
 
 ```sh
-curl -fLO https://storage.googleapis.com/samurai-public/cosign.pub
-cosign verify-attestation --key cosign.pub --type cyclonedx "healthsamurai/mdmbox@${IMAGE_DIGEST}"
+cosign verify-attestation --key mdmbox-cosign.pub --type cyclonedx "healthsamurai/mdmbox@${IMAGE_DIGEST}"
 ```
 
 ## Shared configuration
