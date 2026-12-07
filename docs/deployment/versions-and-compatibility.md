@@ -37,29 +37,25 @@ For a local trial, use `healthsamurai/mdmbox:latest` together with `healthsamura
 
 ## Software bill of materials
 
-**Available from:** `edge` for SBOM generation. The first public download and signed attestation are pending.
+**Available from:** `edge`, starting with image index digest `sha256:c1d8a81793926660bb1ad88e01fb68c8ee1f7606b016b56927fc10833c33f805`.
 
-The CycloneDX JSON inventory identifies the Docker image by its SHA-256 digest and groups detected components by Linux architecture (amd64 and arm64). Once the SBOM is published, download it using the matching command below. For a deployment using a monthly tag or `latest`, use the exact release it resolved to.
+MDMbox signs a CycloneDX JSON inventory and attaches it to the Docker image in Docker Hub. The inventory identifies the multi-platform image by its SHA-256 digest and groups components by Linux architecture (amd64 and arm64).
 
-```sh
-# Current edge image
-curl -fLO https://storage.googleapis.com/mdmbox_sbom/edge/edge-sbom.json
-
-# Numbered release
-curl -fLO "https://storage.googleapis.com/mdmbox_sbom/release/${VERSION}-sbom.json"
-```
-
-Download the MDMbox public signing key to verify an SBOM attached to an image in Docker Hub.
+Download the MDMbox public signing key.
 
 {% file src="/docs/mdmbox/assets/mdmbox-cosign.pub?v=5d6f9c429568be09" %}
 mdmbox-cosign.pub
 {% endfile %}
 
-Set `IMAGE_DIGEST` to the deployed image's multi-platform index digest, including `sha256:`. Run this command from the directory containing the downloaded key.
+Set `IMAGE_DIGEST` to the deployed image's multi-platform index digest, including `sha256:`. From the directory containing the key, verify the signature. After Cosign succeeds, extract the SBOM to `mdmbox-sbom.json`.
 
 ```sh
-cosign verify-attestation --key mdmbox-cosign.pub --type cyclonedx "healthsamurai/mdmbox@${IMAGE_DIGEST}"
+cosign verify-attestation --key mdmbox-cosign.pub --type cyclonedx \
+  "healthsamurai/mdmbox@${IMAGE_DIGEST}" > attestation.json &&
+  jq -es 'first(.[] | .payload | @base64d | fromjson | .predicate)' attestation.json > mdmbox-sbom.json
 ```
+
+The standalone JSON download from Google Cloud Storage is pending. The signed inventory is available from Docker Hub.
 
 ## Shared configuration
 

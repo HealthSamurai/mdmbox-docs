@@ -10,7 +10,7 @@ Release notes are grouped by monthly version. Each version lists compatible Aidb
 
 * **Model Builder** — Fixed a schema lookup that could return the wrong resource type in FHIRPath completion suggestions.
 
-* **[Software bill of materials](deployment/versions-and-compatibility.md#software-bill-of-materials)** — MDMbox generates a CycloneDX inventory of its Linux images. The first public download and signed attestation are pending.
+* **[Software bill of materials](deployment/versions-and-compatibility.md#software-bill-of-materials)** — The `edge` image in Docker Hub includes a signed CycloneDX inventory for Linux amd64 and arm64. Verify it with the MDMbox public key and extract the JSON.
 
 * **Admin UI version** — The bottom of the left navigation, above API Docs, shows the running MDMbox version, including a short commit SHA for `edge` builds.
 
