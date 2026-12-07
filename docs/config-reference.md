@@ -126,7 +126,7 @@ MDMbox has a main connection pool for API and Admin UI traffic and a bulk pool f
 | `MDMBOX_BULK_DB_MIN_IDLE` | Minimum idle bulk pool connections | 0 |
 | `MDMBOX_BULK_DB_IDLE_TIMEOUT_MS` | Time before unused bulk connections can be released, in milliseconds | 60000 |
 
-Both bulk matching jobs and [continuous matching processes](continuous-matching.md) use the bulk pool. Each job or process reserves one connection per worker plus one for its coordinator, including during preparation. A Start that exceeds the bulk pool capacity is refused with HTTP 409. Include both pools, other applications and all replicas when sizing PostgreSQL's connection limit. See [continuous matching deployment and upgrades](continuous-matching.md#deployment-and-upgrades) for process handover and upgrade requirements.
+Both bulk matching jobs and [continuous matching processes](continuous-matching.md) use the bulk pool. Each job or process reserves one connection per worker plus one for its coordinator, including during preparation. Use the same bulk pool size on all replicas. Bulk jobs that fit a replica’s pool can wait in the queue while its connections are occupied. Requesting more connections than the configured pool size returns HTTP 409. Continuous matching Start still requires available capacity. Include both pools, other applications and all replicas when sizing PostgreSQL's connection limit. See [continuous matching deployment and upgrades](continuous-matching.md#deployment-and-upgrades) for process handover and upgrade requirements.
 
 ## HTTP Server
 

@@ -4,6 +4,8 @@ description: Update MDMbox images or stop the local Docker Compose environment.
 
 # Updating MDMbox
 
+Before first upgrading to replica-aware background jobs (`edge`), let Model builder jobs finish and finish or pause active Bulk jobs on the previous version. Start new jobs after all replicas run the updated version. Subsequent restarts of that version automatically resume unfinished background jobs.
+
 Choose image tags using [Versions and compatibility](versions-and-compatibility.md), and check [Release notes](../release-notes.md) for changes affecting your integration.
 
 When upgrading from `2608` to `2609`, pass the same public Aidbox `BOX_WEB_BASE_URL` to both services and set `MDMBOX_AIDBOX_APP_ENDPOINT_URL` to the MDMbox address reachable from Aidbox. Open the Admin UI through Aidbox at `/mdmbox`; direct UI access is no longer available. Grant UI access through Aidbox AccessPolicies, or set `MDMBOX_ADMIN_ID` and `MDMBOX_ADMIN_PASSWORD` to seed an initial administrator. See [Authentication](../authentication.md#admin-ui-through-aidbox) for setup.
@@ -31,6 +33,11 @@ This keeps the database volume, including your records, matching models, and ope
 
 ## Kubernetes
 
+Use the chart's default `RollingUpdate` for routine upgrades. Choose `Recreate` only when every old pod must stop before the new version starts and you can schedule downtime. Even with multiple replicas, the MDMbox API and Admin UI are unavailable until the first replacement pod is ready.
+
+- **Continuous matching.** An active process resumes automatically on its saved model version when a pod can take over. If the process was still building, the replacement restarts the build. While all MDMbox pods are down, PostgreSQL continues to capture source changes for processes whose capture trigger is installed. See [Continuous matching upgrades](../continuous-matching.md#deployment-and-upgrades).
+- **Bulk matching on `2610.0`.** An active job interrupted when its pod stops becomes `failed` and requires a new **Start**. This can happen with either update strategy. Before rollout, let the job finish or use **Stop** and wait for `paused`. After rollout, use **Continue** if the job has prepared batches and its snapshot is still available. See [Resume a stopped job](../bulk-match.md#resume-a-stopped-job).
+
 Update the image configuration in `values.yaml` and apply it with the same Helm command used for [installation](kubernetes.md#install-mdmbox):
 
 ```bash
@@ -39,11 +46,9 @@ helm upgrade --install mdmbox healthsamurai/mdmbox \
   --values values.yaml
 ```
 
-When updating within the same monthly tag, Helm may have no pod configuration change to apply. With `image.pullPolicy: Always` from the installation example, restart the deployment to pull the updated image:
+If you keep `latest` or the same monthly tag, publishing a new image does not trigger a Helm rollout. To pick up that image with the installation example's `image.pullPolicy: Always`, restart the deployment:
 
 ```bash
 kubectl rollout restart deployment/mdmbox --namespace aidbox
 kubectl rollout status deployment/mdmbox --namespace aidbox
 ```
-
-When using continuous matching, follow its [deployment and upgrade guidance](../continuous-matching.md#deployment-and-upgrades) for process recovery, compatible model versions, and connection capacity during replacement.

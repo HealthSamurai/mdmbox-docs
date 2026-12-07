@@ -35,7 +35,7 @@ Open **Matching → Bulk matching** at `/mdmbox/admin/bulk-match` on the Aidbox 
 
 Status and job history update automatically. Jobs continue running when you leave the page. If a model fails to load, choose **Retry loading**.
 
-Choose **Start job** to match using prepared data; MDMbox prepares it automatically when needed. Choose **Refresh and start** to include records inserted, updated, or deleted since the previous preparation. **Run settings** defaults to 4 workers and batches of 1000 records. Each model supports one active job at a time.
+Choose **Start job** to match using prepared data; MDMbox prepares it automatically when needed. Choose **Refresh and start** to include records inserted, updated, or deleted since the previous preparation. **Run settings** defaults to 4 workers and batches of 1000 records. Each model supports one active or queued job at a time.
 
 **Prepared data** shows whether Start will rebuild the snapshot or only update indexes. Jobs display **Preparing data** while preparing the snapshot or updating indexes, then **In progress** when matching begins. **Prepared with model version** identifies the version used to build the snapshot; each job records the version used for its matching rules.
 
@@ -84,7 +84,7 @@ For example, you can change a threshold and run Start again to compare results o
 
 Start rebuilds unavailable or incompatible snapshots, including after a PostgreSQL restart. Index-only updates preserve the snapshot and its preparation date. If an index update fails or is cancelled, its changes roll back; fix the model or retry Start.
 
-The Admin UI offers batch sizes from 100 to 10000 and 1 to 16 workers. The API accepts integers from 1 to 2147483647 and rejects invalid settings with HTTP 400. Each active job needs `workersCount + 1` bulk connections; insufficient capacity returns HTTP 409.
+The Admin UI offers batch sizes from 100 to 10000 and 1 to 16 workers. The API accepts integers from 1 to 2147483647 and rejects invalid settings with HTTP 400. Each running job needs `workersCount + 1` bulk connections on one replica. A request larger than the configured pool returns HTTP 409. If existing work occupies those connections, the job waits in the queue.
 
 Response (HTTP 202):
 
@@ -99,6 +99,10 @@ Response (HTTP 202):
   ]
 }
 ```
+
+**Available from:** `edge` for durable queuing, automatic recovery and per-job snapshot times.
+
+A successful Start returns HTTP 202 after saving the job. You can close the browser. When matching capacity is busy, status is `queued` until a replica can run the job. A repeated Start for that model returns HTTP 200 and the existing job ID. MDMbox pins the model revision and run settings when it accepts the request. With `refreshSourceData: true`, it reads current source records when a replica starts preparation. A compatible snapshot can be reused by an ordinary Start.
 
 Save `jobId` to poll or export this job. The response arrives before preparation finishes. The job moves from `building` to `running`, then `completed`; if neither data nor indexes need preparation, it starts in `running`. A preparation error makes the job `failed`.
 
@@ -121,13 +125,14 @@ Both routes return the same parameters:
 | `mode` | `valueCode` | `bulk` |
 | `model` | `valueReference` | BulkMatchingModel reference |
 | `jobId` | `valueString` | Selected job ID; absent when idle |
-| `status` | `valueCode` | `idle`, `building`, `running`, `pausing`, `paused`, `completed`, `failed`, or `archived` |
+| `status` | `valueCode` | `idle`, `queued`, `building`, `running`, `pausing`, `paused`, `completed`, `failed`, or `archived` |
 | `progress` | `part` | Batch counts: `pending`, `running`, `completed`, `failed`, `total`, each with `valueDecimal` |
 | `pairs` | `valueDecimal` | Stored pairs; available for completed, paused, failed, and archived jobs |
 | `errors` | `valueDecimal` | Failed batches plus current worker errors and a job-level failure, if any |
 | `error` | `valueString` | Job-level failure message, when present |
 | `liveWorkers` | `valueDecimal` | Workers currently processing batches |
 | `modelVersion`, `currentModelVersion` | `valueString` | Version used by the job and latest saved version |
+| `sourceSnapshotAt` | `valueInstant` | Start of the source read for this job’s snapshot, in UTC. Absent until a snapshot is captured or assigned, and for snapshots created before this field was recorded. |
 | `modelChanged` | `valueBoolean` | Whether those versions differ |
 | `preparation` | `part` | Current preparation state of this model, even when polling an older job |
 
@@ -193,7 +198,7 @@ Workers finish their current batch and exit. During preparation, Stop waits for 
 POST https://<mdmbox-host>/api/bulk-match/patient-bulk/stop?force=true
 ```
 
-The response identifies `jobId` and reports `status: pausing`; force stop also returns `cancelled` with `valueDecimal`. Poll until the job reaches `paused`.
+The response identifies `jobId`. A queued job moves directly to `paused`. For a job that has started, poll until `pausing` changes to `paused`. Force stop also returns `cancelled` with `valueDecimal`.
 
 ### Resume a stopped job
 
@@ -205,7 +210,11 @@ Resumes the latest paused job using its original model version and prepared snap
 
 If the snapshot was replaced by a later Start or PostgreSQL has restarted, Continue returns HTTP 409 with `This job's prepared data is no longer available. Start a new job.` A job stopped before batches were prepared returns 409 with `This job has no prepared batches to resume. Start a new job.` Use Start in these cases; previous results remain available by job ID.
 
-Jobs interrupted by an MDMbox restart become `failed` and do not resume automatically. Inspect the error and use Start to retry.
+On MDMbox `2610.0`, an active job interrupted by a pod shutdown becomes `failed`. Use **Start** to run a new job. Before a planned upgrade, let the job finish or use **Stop** and wait for `paused` to preserve the option to continue it.
+
+**Available from:** `edge` for automatic recovery. After an application restart or loss of the executing replica, a replica automatically continues the same job when it has capacity. Completed batches keep their results. Matching continues on the original snapshot and model revision. If the snapshot is unavailable, the job fails with a reason and you can use Start for a new job. An explicit Stop leaves the job paused.
+
+The job card shows **Source snapshot at** in UTC. Reusing the data or continuing a job preserves this timestamp. Refreshing the source gives the new job its own timestamp and preserves the previous job’s history.
 
 ### Archive a job
 

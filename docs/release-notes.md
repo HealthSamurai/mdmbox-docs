@@ -8,6 +8,8 @@ Release notes are grouped by monthly version. Each version lists compatible Aidb
 
 ## edge
 
+* [Bulk matching](bulk-match.md) queues jobs when replicas are busy and resumes interrupted work with its original model and snapshot. Job history and the status API show when the source was read. [Model builder](matching-models.md) finishes model fitting and validation after you close the page, resumes background jobs after restart and shows when it read the profiling sample and training population.
+
 * **Model Builder** — Fixed a schema lookup that could return the wrong resource type in FHIRPath completion suggestions.
 
 * **[Software bill of materials](deployment/versions-and-compatibility.md#software-bill-of-materials)** — The `edge` image in Docker Hub includes a signed CycloneDX inventory for Linux amd64 and arm64. Verify it with the MDMbox public key and extract the JSON.

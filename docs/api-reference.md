@@ -98,7 +98,7 @@ All bulk match endpoints are scoped to a BulkMatchingModel by ID.
 | --- | --- | --- |
 | `GET` | `/api/bulk-match/:model-id/status` | Get preparation state and active or latest non-archived job progress |
 | `GET` | `/api/bulk-match/:model-id/status/:job-id` | Get a specific job's progress, including archived jobs |
-| `POST` | `/api/bulk-match/:model-id/start` | Prepare data if needed and start a job (body: `{batchSize, workersCount, refreshSourceData}`) |
+| `POST` | `/api/bulk-match/:model-id/start` | Accept a job, queue it when busy, and prepare data if needed (body: `{batchSize, workersCount, refreshSourceData}`) |
 | `POST` | `/api/bulk-match/:model-id/stop` | Stop job (`?force=true` for immediate cancellation) |
 | `POST` | `/api/bulk-match/:model-id/continue` | Resume a stopped job |
 | `POST` | `/api/bulk-match/:model-id/archive` | Archive a completed or stopped job |

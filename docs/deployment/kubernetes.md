@@ -8,17 +8,17 @@ The [MDMbox Helm chart](https://github.com/HealthSamurai/helm-charts/tree/main/m
 
 ## Configure the chart
 
-Create `values.yaml` using the names of your existing Aidbox ConfigMap and Secret. The ConfigMap should contain `BOX_WEB_BASE_URL` with the public Aidbox base URL as well as the shared database settings. MDMbox reads the address from that same ConfigMap.
+Create `values.yaml` using the names of your existing Aidbox ConfigMap and Secret. The example uses resources created by the public Aidbox chart for a release named `aidbox`. The ConfigMap should contain `BOX_WEB_BASE_URL` with the public Aidbox base URL as well as the shared database settings.
 
-Set `image.tag` explicitly to the monthly version you want to run. `pullPolicy: Always` lets replacement pods pick up updates published under that tag.
+The example follows the newest published MDMbox release with `latest`. With `pullPolicy: Always`, each new pod checks the registry when it starts. To control when you move to another release, choose a [monthly or exact release tag](versions-and-compatibility.md#docker-image-tags).
 
 ```yaml
 image:
-  tag: "2609"
+  tag: "latest"
   pullPolicy: Always
 
-aidboxConfigMap: aidbox-config
-aidboxSecret: aidbox-secret
+aidboxConfigMap: aidbox
+aidboxSecret: aidbox
 extraEnvFromSecrets:
   - mdmbox-secret # Contains MDMBOX_LICENSE
 
@@ -28,12 +28,13 @@ config:
 replicaCount: 1
 autoscaling:
   enabled: false
-updateStrategy:
-  type: Recreate
-  rollingUpdate: null
 ```
 
-Set `MDMBOX_AIDBOX_APP_ENDPOINT_URL` to the MDMbox Service URL that Aidbox can reach; adjust the Service name and port when your release uses different values. Open the UI at `/mdmbox` on the Aidbox public address.
+Set `MDMBOX_AIDBOX_APP_ENDPOINT_URL` to the MDMbox Service URL that Aidbox can reach. Adjust the Service name and port to match your release. If Aidbox runs in another namespace, include the MDMbox namespace in the hostname, for example `mdmbox.records`. Open the UI at `/mdmbox` on the Aidbox public address.
+
+The chart uses `RollingUpdate` by default. Kubernetes waits for a replacement pod to become ready before stopping an old pod. If you choose `Recreate`, plan for downtime even with multiple replicas. See [Updating MDMbox](updating-mdmbox.md#kubernetes).
+
+With autoscaling disabled, `replicaCount` sets the number of pods. The chart defaults to one. If you run multiple pods, use the same PostgreSQL database for all of them. Automatic recovery for [Model builder jobs](../matching-models.md#training-data) and [Bulk matching jobs](../bulk-match.md#resume-a-stopped-job) is available from `edge`.
 
 Put non-secret MDMbox settings, such as connection pool sizes, under `config:`. If `BOX_WEB_BASE_URL` is absent from your existing Aidbox ConfigMap, add it there or supply the same address as `config.BOX_WEB_BASE_URL`. The legacy `AIDBOX_BASE_URL` is also supported. Use `extraEnvFromSecrets` for the MDMbox license and credentials.
 
