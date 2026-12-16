@@ -4,7 +4,7 @@ description: Run MDMbox locally with Docker Compose and try matching in the welc
 
 # Getting started
 
-Run MDMbox, Aidbox, and PostgreSQL locally, then try patient matching in the browser. You need Docker Compose and an [Aidbox account](https://aidbox.app/ui/portal) to activate development licenses.
+Run MDMbox, Aidbox, and PostgreSQL locally, then try patient matching in the browser. You need Docker Compose and an [Aidbox account](https://portal.health-samurai.io) to activate development licenses.
 
 Aidbox serves the FHIR records; MDMbox finds and resolves duplicates in the same database. For Kubernetes, see [Kubernetes deployment](deployment/kubernetes.md). For supported versions and image tags, see [Versions and compatibility](deployment/versions-and-compatibility.md).
 
@@ -12,7 +12,7 @@ Aidbox serves the FHIR records; MDMbox finds and resolves duplicates in the same
 
 Save this file as `docker-compose.yml` in an empty directory:
 
-{% file src="/docs/mdmbox/assets/examples/docker-compose.shared.yml?v=1bef672a875b887b" %}
+{% file src="/docs/mdmbox/assets/examples/docker-compose.shared.yml?v=e98a509fb4075f53" %}
 docker-compose.yml
 {% endfile %}
 

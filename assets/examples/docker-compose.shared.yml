@@ -72,7 +72,7 @@ services:
       MDMBOX_ADMIN_PASSWORD: postgres
       MDMBOX_AIDBOX_APP_ENDPOINT_URL: http://mdmbox:3000/api/aidbox-app-proxy
       BOX_WEB_BASE_URL: http://localhost:8888
-      # License — get a JWT from https://aidbox.app/ui/portal (select MDMbox product).
+      # License — get a JWT from https://portal.health-samurai.io (select MDMbox product).
       # Leave unset to activate via browser at http://localhost:8888/mdmbox.
       # MDMBOX_LICENSE: "<paste JWT here>"
       # Same database as Aidbox
