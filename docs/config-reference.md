@@ -18,7 +18,7 @@ MDMbox accepts HTTP request bodies up to 64 MiB, including [shared model definit
 
 MDMbox requires an active license. Choose an activation method:
 
-1. **Production and CI:** obtain an MDMbox license from the [portal](https://aidbox.app/ui/portal) and set `MDMBOX_LICENSE` in the MDMbox environment.
+1. **Production and CI:** obtain an MDMbox license from the [portal](https://portal.health-samurai.io) and set `MDMBOX_LICENSE` in the MDMbox environment.
 2. **Local development:** start MDMbox, open `/mdmbox` on your Aidbox address (`http://localhost:8888/mdmbox` in the local example), sign in to Aidbox, and click **Sign in to activate** to issue a development license with your portal account. Operations are available immediately after activation. The license is saved in the database and reused on restart. Replicas waiting for activation on the same database pick up the saved license automatically.
 
 Before activation, MDMbox redirects API and Admin UI requests to its activation page. If an upgrade finds multiple previously saved MDMbox licenses, the page explains the ambiguity: set `MDMBOX_LICENSE` to the intended license and restart, or issue a new development license through the page.
